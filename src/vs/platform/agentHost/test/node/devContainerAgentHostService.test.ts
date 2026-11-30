@@ -84,6 +84,8 @@ class TestDevContainerAgentHostMainService extends DevContainerAgentHostMainServ
 	readonly dockerEngines: DevContainerEngine[] = [];
 	/** The engines' resolved executables. Without them, Docker resolves as on a host, and the test machine's WSLc is never used. */
 	engineExecutables: Partial<Record<DevContainerEngine, string>> | undefined;
+	/** Whether Apple's container CLI resolves as on a host, rather than never. */
+	lookUpAppleContainer = false;
 	dockerEndpoint = 'unix:///var/run/docker.sock';
 	dockerContextExitCode = 0;
 	dockerContextError: Error | undefined;
@@ -227,7 +229,7 @@ class TestDevContainerAgentHostMainService extends DevContainerAgentHostMainServ
 		if (this.engineExecutables) {
 			return Promise.resolve(this.engineExecutables[engine]);
 		}
-		return engine === 'docker' ? super._resolveEngineExecutable(engine) : Promise.resolve(undefined);
+		return engine === 'docker' || engine === 'appleContainer' && this.lookUpAppleContainer ? super._resolveEngineExecutable(engine) : Promise.resolve(undefined);
 	}
 
 	protected override _runDocker(args: readonly string[], _token?: CancellationToken, engine: DevContainerEngine = 'docker'): Promise<{ stdout: string; stderr: string; code: number }> {
@@ -2215,6 +2217,22 @@ suite('Dev Container Agent Host Main Service', () => {
 			sharesClientNetwork: true,
 			sandboxNotice: true,
 		});
+	});
+
+	(process.platform === 'darwin' ? test : test.skip)('finds Apple\'s container CLI once it is installed, without a restart', async () => {
+		const folder = await mkdtemp(join(tmpdir(), 'vscode-apple-container-cli-'));
+		try {
+			const service = store.add(new TestDevContainerAgentHostMainService('', false, undefined, {}));
+			service.lookUpAppleContainer = true;
+			service.inheritedEnvironment = { PATH: folder };
+			// Leaves out macOS's fallback to /usr/local/bin, which may have the test machine's CLI.
+			service.platform = 'linux';
+			const before = await service.getEngines();
+			await writeFile(join(folder, 'container'), '#!/bin/sh\n', { mode: 0o755 });
+			assert.deepStrictEqual({ before, after: await service.getEngines() }, { before: { available: [] }, after: { available: ['appleContainer'] } });
+		} finally {
+			await rm(folder, { recursive: true, force: true });
+		}
 	});
 
 	test('reports the engine that has a source\'s container, so that its connections keep using it', async () => {
