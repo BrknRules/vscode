@@ -43,7 +43,7 @@ export const DevContainerHandoffEnabledSettingId = 'chat.agentHost.devContainer.
 /** Experimental setting that lists and connects the running Dev Containers of folders, such as those opened in editor windows. */
 export const DevContainerDiscoveryEnabledSettingId = 'chat.agentHost.devContainer.discovery.enabled';
 
-/** Experimental setting that selects the container engine of new Dev Containers: `docker`, `wslc` (WSL containers), or `ask`. */
+/** Experimental setting that selects the container engine of new Dev Containers: `docker`, `wslc` (WSL containers), `appleContainer` (Apple container), or `ask`. */
 export const DevContainerEngineSettingId = 'chat.agentHost.devContainer.containerEngine';
 
 /** {@link IDevContainerEnvironment.sourceAddress} of Dev Container environments on this computer. No SSH, Tunnel, or WSL host address equals it. */
@@ -142,9 +142,9 @@ export interface IDevContainerAgentHostConnector {
 	readonly onDidChangeSandboxSupport?: Event<{ readonly workspaceUri: URI; readonly supported: boolean }>;
 	/** Whether the workspace has a supported configuration and a container engine is available on its host. */
 	isAvailable(workspaceUri: URI): Promise<boolean>;
-	/** Whether a container engine, Docker or WSLc, is available on this computer, regardless of settings. */
+	/** Whether a container engine, Docker, WSLc or Apple container, is available on this computer, regardless of settings. */
 	isLocalContainerEngineAvailable?(): Promise<boolean>;
-	/** The folder Dev Containers on this computer's container engines, Docker and WSLc, regardless of settings. */
+	/** The folder Dev Containers on this computer's container engines, Docker, WSLc and Apple container, regardless of settings. */
 	listLocalFolderContainers?(): Promise<readonly IDevContainerHostFolderContainer[]>;
 	createConnection(workspaceUri: URI, address: string, token: CancellationToken, options?: IDevContainerAgentHostConnectionOptions): Promise<IDevContainerAgentHostConnection>;
 	stopContainer?(workspaceUri: URI): Promise<boolean>;

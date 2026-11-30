@@ -136,10 +136,10 @@ suite('CreateDevContainerTool', () => {
 			local: 'Creating Dev Container on This Computer',
 			remote: 'Creating Dev Container on Build',
 			unavailable: { error: 'Dev Containers cannot be created on agenthost-other now. Available hosts: [{"id":"local","label":"This Computer"},{"id":"agenthost-build","label":"Build"}]' },
-			ambiguous: { error: 'Neither Docker nor WSL containers are available on this computer. Choose a host: [{"id":"agenthost-build","label":"Build"},{"id":"agenthost-other","label":"Other"}]' },
+			ambiguous: { error: 'No container engine (Docker, WSL containers or Apple container) is available on this computer. Choose a host: [{"id":"agenthost-build","label":"Build"},{"id":"agenthost-other","label":"Other"}]' },
 			// A remote host is only used when requested or when the session runs there.
-			onlyRemote: { error: 'Neither Docker nor WSL containers are available on this computer. Choose a host: [{"id":"agenthost-build","label":"Build"}]' },
-			noHosts: { error: 'No host can run Dev Containers. Start Docker or install WSL containers on this computer, or connect to an SSH, Tunnel, or WSL host that has Docker.' },
+			onlyRemote: { error: 'No container engine (Docker, WSL containers or Apple container) is available on this computer. Choose a host: [{"id":"agenthost-build","label":"Build"}]' },
+			noHosts: { error: 'No host can run Dev Containers. Start Docker, or install WSL containers or Apple container on this computer, or connect to an SSH, Tunnel, or WSL host that has Docker.' },
 			disabled: { error: 'Creating Dev Containers is disabled.' },
 			invalid: { error: 'The input must be an object with optional host and engine strings.' },
 		});
@@ -263,7 +263,7 @@ suite('CreateDevContainerTool', () => {
 		}, {
 			configured: 'Create a Dev Container from the Ubuntu base image on This Computer? It keeps its files in a container volume until you delete it in Remote Environments.',
 			requested: 'Create a Dev Container from the Ubuntu base image on This Computer with WSL containers? It keeps its files in a container volume until you delete it in Remote Environments.',
-			invalid: { error: 'engine must be docker or wslc.' },
+			invalid: { error: 'engine must be docker, wslc or appleContainer.' },
 		});
 		await confirmAndInvoke(tool, {}, undefined);
 		await confirmAndInvoke(tool, { engine: 'wslc' }, undefined);

@@ -137,7 +137,7 @@ export class DevContainerEnvironments extends Disposable {
 			throw new Error(localize('devContainerEnvironment.disabled', "Dev Container environments are not enabled."));
 		}
 		if (!this._environmentHosts.get().has(sourceAddress)) {
-			throw new Error(localize('devContainerEnvironment.hostUnavailable', "Dev Container environments are not available on this host. Connect to it and make sure Docker or WSL containers are installed."));
+			throw new Error(localize('devContainerEnvironment.hostUnavailable', "Dev Container environments are not available on this host. Connect to it and make sure Docker, WSL containers or Apple container are installed."));
 		}
 		const stored: IStoredDevContainerEnvironment = { id: generateUuid(), sourceAddress, name: this._nextName() };
 		// The current host connection is followed explicitly below rather than automatically.
